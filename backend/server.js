@@ -70,9 +70,18 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
   console.error('Unhandled error:', err);
+  const isLocalFallbackDbRefused =
+    err &&
+    err.code === 'ECONNREFUSED' &&
+    !process.env.MYSQL_URL &&
+    !process.env.DATABASE_URL &&
+    !process.env.DB_HOST;
+
   res.status(err.status || 500).json({
     success: false,
-    message: err.message || 'Internal server error',
+    message: isLocalFallbackDbRefused
+      ? 'Cloud MySQL database is not connected yet. Set MYSQL_URL (or DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME) in Vercel Environment Variables.'
+      : err.message || 'Internal server error',
   });
 });
 

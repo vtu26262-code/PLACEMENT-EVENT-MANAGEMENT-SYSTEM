@@ -534,6 +534,24 @@ th {
   color: #7dd3fc;
 }
 
+.auth-card-glass .alert-error {
+  background: rgba(127, 29, 29, 0.78);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+.auth-card-glass .alert-info {
+  background: rgba(30, 58, 138, 0.72);
+  border-color: rgba(96, 165, 250, 0.5);
+  color: #dbeafe;
+}
+
+.auth-card-glass .badge-info {
+  background: rgba(30, 64, 175, 0.65);
+  color: #e0f2fe;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+}
+
 /* Dropdown popover */
 .popover {
   position: absolute;
