@@ -1,6 +1,7 @@
 const { pool } = require('../config/db');
 const { logAudit } = require('../utils/auditLogger');
 const { notifyAbsentBatch } = require('../services/absentNotificationService');
+const { researchCompany } = require('../services/companyResearchService');
 
 function studentMatchesPlacementCriteria(student, placement) {
   const cgpaOk = Number(student.cgpa) >= Number(placement.required_cgpa || 0);
@@ -550,6 +551,20 @@ exports.notifyAbsentStudentsForPlacement = async (req, res, next) => {
       bulkWhatsApp,
       results,
     });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.researchCompany = async (req, res, next) => {
+  try {
+    const query = String(req.query.q || '').trim();
+    const role = String(req.query.role || '').trim();
+    if (!query) {
+      return res.status(400).json({ success: false, message: 'Search query "q" is required.' });
+    }
+    const data = await researchCompany(query, role);
+    res.json({ success: true, ...data });
   } catch (err) {
     next(err);
   }

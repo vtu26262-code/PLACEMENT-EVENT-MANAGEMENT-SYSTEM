@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Briefcase, Calendar, CheckCircle, Mail, MapPin, Plus, QrCode, Search, Send, Trash2, Users } from 'lucide-react';
+import { Briefcase, Calendar, CheckCircle, Globe, Mail, MapPin, Plus, QrCode, Search, Send, Trash2, Users } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import Modal from '../components/Modal';
 import QrGeneratorModal from '../components/QrGeneratorModal';
 import AbsentDeliveryPanel from '../components/AbsentDeliveryPanel';
+import CompanyBrowserModal from '../components/CompanyBrowserModal';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -51,6 +52,17 @@ export default function PlacementsPage() {
   const [includeUnmarked, setIncludeUnmarked] = useState(false);
   const [sendingAlerts, setSendingAlerts] = useState(false);
   const [alertDispatch, setAlertDispatch] = useState(null);
+  const [browserState, setBrowserState] = useState({
+    open: false,
+    companyName: '',
+    jobRole: '',
+    placement: null,
+    applyToForm: false,
+  });
+
+  const openCompanyBrowser = ({ companyName = '', jobRole = '', placement = null, applyToForm = false } = {}) => {
+    setBrowserState({ open: true, companyName, jobRole, placement, applyToForm });
+  };
 
   const loadPlacements = async () => {
     const res = await api.get('/placements', { params: { search, status: statusFilter } });
@@ -208,21 +220,30 @@ export default function PlacementsPage() {
               <Search size={16} /> Filter
             </button>
           </div>
-          {isStaff && (
+          <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap' }}>
             <button
               type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                setEditingId(null);
-                setForm(EMPTY_PLACEMENT);
-                setGpsStatus('');
-                setFormOpen(true);
-                useCurrentGps();
-              }}
+              className="btn btn-secondary"
+              onClick={() => openCompanyBrowser({ companyName: search.trim() || 'Tata Consultancy Services' })}
             >
-              <Plus size={16} /> New Placement Drive
+              <Globe size={16} /> Google Company Browser
             </button>
-          )}
+            {isStaff && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setEditingId(null);
+                  setForm(EMPTY_PLACEMENT);
+                  setGpsStatus('');
+                  setFormOpen(true);
+                  useCurrentGps();
+                }}
+              >
+                <Plus size={16} /> New Placement Drive
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -249,6 +270,11 @@ export default function PlacementsPage() {
               </div>
 
               <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                {pl.description && (
+                  <div style={{ color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                    {pl.description.length > 140 ? `${pl.description.slice(0, 140)}...` : pl.description}
+                  </div>
+                )}
                 <div><strong>Min CGPA:</strong> {pl.required_cgpa} • <strong>Depts:</strong> {pl.eligible_departments}</div>
                 <div><strong>Skills:</strong> {pl.required_skills || 'Any'}</div>
                 <div><strong>Criteria:</strong> {pl.eligibility_criteria || 'Standard campus eligibility'}</div>
@@ -267,6 +293,13 @@ export default function PlacementsPage() {
             </div>
 
             <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', paddingTop: '0.5rem', borderTop: '1px solid var(--border-color)' }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => openCompanyBrowser({ companyName: pl.company_name, jobRole: pl.job_role, placement: pl })}
+              >
+                <Globe size={14} /> Know Company
+              </button>
               {isStaff ? (
                 <>
                   <button
@@ -331,13 +364,39 @@ export default function PlacementsPage() {
         <form onSubmit={handleSave}>
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">Company Name</label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem', gap: '0.4rem' }}>
+                <label className="form-label" style={{ marginBottom: 0 }}>Company Name</label>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() =>
+                    openCompanyBrowser({
+                      companyName: form.company_name || 'Tata Consultancy Services',
+                      jobRole: form.job_role,
+                      applyToForm: true,
+                    })
+                  }
+                >
+                  <Globe size={13} /> Google Info
+                </button>
+              </div>
               <input className="input" value={form.company_name} onChange={(e) => setForm({ ...form, company_name: e.target.value })} required />
             </div>
             <div className="form-group">
               <label className="form-label">Job Role</label>
               <input className="input" value={form.job_role} onChange={(e) => setForm({ ...form, job_role: e.target.value })} required />
             </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">About Company / Drive Description</label>
+            <textarea
+              className="textarea"
+              rows="2"
+              placeholder="Company background or drive summary (you can auto-fill via Google Info above)"
+              value={form.description || ''}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+            />
           </div>
 
           <div className="form-row">
@@ -573,6 +632,19 @@ export default function PlacementsPage() {
       </Modal>
 
       <QrGeneratorModal open={Boolean(qrTarget)} target={qrTarget} onClose={() => setQrTarget(null)} onGenerated={loadPlacements} />
+
+      <CompanyBrowserModal
+        open={browserState.open}
+        companyName={browserState.companyName}
+        jobRole={browserState.jobRole}
+        placement={browserState.placement}
+        onClose={() => setBrowserState((prev) => ({ ...prev, open: false }))}
+        onApplySummary={
+          browserState.applyToForm
+            ? (summary) => setForm((prev) => ({ ...prev, description: summary }))
+            : undefined
+        }
+      />
     </DashboardLayout>
   );
 }

@@ -4,6 +4,7 @@ const placementController = require('../controllers/placementController');
 const { authenticate, authorizeRoles } = require('../middleware/authMiddleware');
 
 router.get('/', authenticate, placementController.getPlacements);
+router.get('/company-research', authenticate, placementController.researchCompany);
 router.get('/:id', authenticate, placementController.getPlacementById);
 router.post('/', authenticate, authorizeRoles('admin', 'coordinator'), placementController.createPlacement);
 router.put('/:id', authenticate, authorizeRoles('admin', 'coordinator'), placementController.updatePlacement);

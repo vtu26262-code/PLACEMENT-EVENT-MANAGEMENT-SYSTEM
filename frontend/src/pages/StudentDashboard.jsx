@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Bot, Briefcase, Calendar, CheckCircle2, QrCode, ScanFace, XCircle } from 'lucide-react';
+import { Bell, Bot, Briefcase, Calendar, CheckCircle2, Globe, QrCode, ScanFace, XCircle } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import Modal from '../components/Modal';
 import FaceCaptureBox from '../components/FaceCaptureBox';
+import CompanyBrowserModal from '../components/CompanyBrowserModal';
 import api from '../services/api';
 
 export default function StudentDashboard() {
@@ -13,6 +14,7 @@ export default function StudentDashboard() {
   const [faceOpen, setFaceOpen] = useState(false);
   const [faceDescriptor, setFaceDescriptor] = useState(null);
   const [savingFace, setSavingFace] = useState(false);
+  const [companyBrowserTarget, setCompanyBrowserTarget] = useState(null);
 
   const loadDashboard = async () => {
     try {
@@ -92,6 +94,14 @@ export default function StudentDashboard() {
           </button>
         </div>
       </Modal>
+
+      <CompanyBrowserModal
+        open={Boolean(companyBrowserTarget)}
+        companyName={companyBrowserTarget?.company_name}
+        jobRole={companyBrowserTarget?.job_role}
+        placement={companyBrowserTarget}
+        onClose={() => setCompanyBrowserTarget(null)}
+      />
     </DashboardLayout>
     );
   }
@@ -197,18 +207,27 @@ export default function StudentDashboard() {
                   {String(pl.placement_date).slice(0, 10)} • {pl.venue} • Min CGPA {pl.required_cgpa}
                 </div>
               </div>
-              {pl.registration_status && pl.registration_status !== 'ASSIGNED' ? (
-                <span className="badge badge-success">{pl.registration_status}</span>
-              ) : (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  className="btn btn-primary btn-sm"
-                  disabled={!pl.is_eligible}
-                  onClick={() => registerPlacement(pl.id)}
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setCompanyBrowserTarget(pl)}
                 >
-                  {pl.is_eligible ? 'Register' : 'Ineligible'}
+                  <Globe size={13} /> Company Info
                 </button>
-              )}
+                {pl.registration_status && pl.registration_status !== 'ASSIGNED' ? (
+                  <span className="badge badge-success">{pl.registration_status}</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    disabled={!pl.is_eligible}
+                    onClick={() => registerPlacement(pl.id)}
+                  >
+                    {pl.is_eligible ? 'Register' : 'Ineligible'}
+                  </button>
+                )}
+              </div>
             </div>
           ))}
         </div>
@@ -342,6 +361,14 @@ export default function StudentDashboard() {
           </button>
         </div>
       </Modal>
+
+      <CompanyBrowserModal
+        open={Boolean(companyBrowserTarget)}
+        companyName={companyBrowserTarget?.company_name}
+        jobRole={companyBrowserTarget?.job_role}
+        placement={companyBrowserTarget}
+        onClose={() => setCompanyBrowserTarget(null)}
+      />
     </DashboardLayout>
   );
 }
