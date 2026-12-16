@@ -50,9 +50,15 @@ export default function LoginPage() {
       <div className="auth-card auth-card-glass" style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div className="brand-icon">VTU</div>
+            <div className="login-veltech-logo-badge">
+              <img
+                src="/veltech-official-logo.jpg"
+                alt="Veltech University"
+                className="login-veltech-logo-img"
+              />
+            </div>
             <div>
-              <h2 style={{ margin: 0, fontSize: '1.35rem' }}>Veltech University</h2>
+              <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Veltech University</h2>
               <p style={{ margin: 0, fontSize: '0.82rem', color: '#e2e8f0' }}>
                 Event &amp; Placement Portal
               </p>
