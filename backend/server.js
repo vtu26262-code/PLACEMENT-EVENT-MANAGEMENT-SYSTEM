@@ -19,11 +19,11 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(helmet());
-const allowedOrigins = [
-  process.env.CLIENT_URL || 'https://localhost:5173',
-  'http://localhost:5173',
-  'https://localhost:5173',
-];
+const envOrigins = String(process.env.CLIENT_URL || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+const allowedOrigins = [...new Set([...envOrigins, 'http://localhost:5173', 'https://localhost:5173'])];
 app.use(
   cors({
     origin: (origin, callback) => {

@@ -1,10 +1,12 @@
 import axios from 'axios';
 
 const isLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const isLanIp = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
 const isHttps = window.location.protocol === 'https:';
-const API_URL = isLocalhost && !isHttps
-  ? (import.meta.env.VITE_API_URL || 'http://localhost:5000/api')
-  : '/api';
+const API_URL =
+  isLanIp || (isLocalhost && isHttps)
+    ? '/api'
+    : import.meta.env.VITE_API_URL || (isLocalhost ? 'http://localhost:5000/api' : '/api');
 
 const api = axios.create({
   baseURL: API_URL,
