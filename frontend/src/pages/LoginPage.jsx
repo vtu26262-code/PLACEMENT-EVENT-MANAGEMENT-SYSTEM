@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Lock, LogIn, Mail, Sparkles } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import CampusToCorporate3D from '../components/CampusToCorporate3D';
 
@@ -36,12 +36,6 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const fillDemo = (demoEmail) => {
-    setEmail(demoEmail);
-    setPassword('Password@123');
-    setError('');
   };
 
   return (
@@ -111,29 +105,6 @@ export default function LoginPage() {
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
-
-        <div
-          style={{
-            marginTop: '1.35rem',
-            paddingTop: '1rem',
-            borderTop: '1px solid var(--border-color)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '0.6rem' }}>
-            <Sparkles size={14} /> QUICK DEMO ACCOUNTS (Password@123)
-          </div>
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillDemo('admin@smartcampus.edu')}>
-              <Lock size={13} /> Admin
-            </button>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillDemo('coordinator@smartcampus.edu')}>
-              <Mail size={13} /> Coordinator
-            </button>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillDemo('aarav.sharma@smartcampus.edu')}>
-              Student (Aarav)
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );
